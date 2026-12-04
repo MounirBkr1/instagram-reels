@@ -20,6 +20,11 @@ KINDS = {
     "bear":    dict(main=(150, 100, 60), dark=(110, 70, 40), muz=(225, 190, 150), ears="round", snout=True),
     "pig":     dict(main=(250, 170, 185), dark=(220, 120, 140), muz=(255, 200, 210), ears="pointy", pig=True),
     "penguin": dict(main=(45, 50, 65), dark=(25, 28, 38), muz=(250, 250, 250), ears="none", beak=True),
+    "fox":     dict(main=(235, 115, 45), dark=(180, 75, 25), muz=(255, 250, 245), ears="pointy", snout=True, earcol=(235, 115, 45)),
+    "bunny":   dict(main=(240, 236, 232), dark=(200, 195, 190), muz=(255, 255, 255), ears="long"),
+    "panda":   dict(main=(250, 250, 250), dark=(40, 40, 45), muz=(255, 255, 255), ears="round", earcol=(40, 40, 45), patches=True, snout=True),
+    "mouse":   dict(main=(175, 175, 190), dark=(130, 130, 145), muz=(230, 230, 238), ears="big"),
+    "duck":    dict(main=(255, 215, 60), dark=(230, 180, 30), muz=(255, 235, 140), ears="none", duckbill=True),
 }
 
 def ease(x): x = max(0, min(1, x)); return x * x * (3 - 2 * x)
@@ -44,9 +49,17 @@ def head(d, cx, cy, sc=1.0, kind="cat", eyes="open", mouth="flat", frazzle=0, t=
             ex = cx + sgn * r * 0.62
             poly(d, [(ex - sgn * r * 0.38, cy - r * 0.55), (ex + sgn * r * 0.25, cy - r * 1.25), (ex + sgn * r * 0.38, cy - r * 0.35)], M)
             poly(d, [(ex - sgn * r * 0.18, cy - r * 0.6), (ex + sgn * r * 0.2, cy - r * 1.05), (ex + sgn * r * 0.25, cy - r * 0.5)], PINK, outline=None)
+    elif k["ears"] == "long":
+        for sgn in (-1, 1):
+            ell(d, cx + sgn * r * 0.38, cy - r * 1.3, r * 0.2, r * 0.62, M)
+            ell(d, cx + sgn * r * 0.38, cy - r * 1.3, r * 0.1, r * 0.48, PINK, outline=None)
+    elif k["ears"] == "big":
+        for sgn in (-1, 1):
+            ell(d, cx + sgn * r * 0.85, cy - r * 0.65, r * 0.5, r * 0.5, M)
+            ell(d, cx + sgn * r * 0.85, cy - r * 0.65, r * 0.32, r * 0.32, PINK, outline=None)
     elif k["ears"] == "round":
         for sgn in (-1, 1):
-            ell(d, cx + sgn * r * 0.75, cy - r * 0.75, r * 0.32, r * 0.32, M)
+            ell(d, cx + sgn * r * 0.75, cy - r * 0.75, r * 0.32, r * 0.32, k.get("earcol", M))
             ell(d, cx + sgn * r * 0.75, cy - r * 0.75, r * 0.16, r * 0.16, MZ, outline=None)
     if k.get("frog"):
         for sgn in (-1, 1):
@@ -59,7 +72,7 @@ def head(d, cx, cy, sc=1.0, kind="cat", eyes="open", mouth="flat", frazzle=0, t=
             pts.append((cx + math.cos(a) * rr * 1.08, cy + math.sin(a) * rr * 0.95))
         poly(d, pts, M)
     ell(d, cx, cy, r * 1.08, r * 0.95, M)
-    if k.get("beak") or kind == "penguin":
+    if kind == "penguin":
         ell(d, cx, cy + r * 0.12, r * 0.85, r * 0.72, MZ, outline=None)
     if k.get("stripes"):
         for j in (-1, 0, 1):
@@ -72,6 +85,9 @@ def head(d, cx, cy, sc=1.0, kind="cat", eyes="open", mouth="flat", frazzle=0, t=
         for sgn in (-1, 1):
             flop = 0.05 * math.sin(t * 6 + sgn)
             poly(d, [(cx + sgn * r * 0.55, cy - r * 0.8), (cx + sgn * r * 1.25, cy - r * (0.5 + flop)), (cx + sgn * r * 1.2, cy + r * (0.3 + flop)), (cx + sgn * r * 0.85, cy + r * 0.1)], D)
+    if k.get("patches"):
+        for sgn in (-1, 1):
+            ell(d, cx + sgn * r * 0.42, cy - r * 0.08, r * 0.3, r * 0.24, k["dark"], outline=None)
     ey = cy - r * (0.72 if k.get("frog") else 0.1); exo = r * (0.48 if k.get("frog") else 0.42)
     lidc = M
     for sgn in (-1, 1):
@@ -113,7 +129,10 @@ def head(d, cx, cy, sc=1.0, kind="cat", eyes="open", mouth="flat", frazzle=0, t=
     if blush:
         for sgn in (-1, 1): ell(d, cx + sgn * r * .62, cy + r * .25, r * .14, r * .08, (250, 120, 130), outline=None)
     # nose / snout / beak
-    if k.get("beak"):
+    if k.get("duckbill"):
+        ell(d, cx, cy + r * .3, r * .42, r * .17, (250, 150, 40), w=5)
+        line(d, [(cx - r * .3, cy + r * .3), (cx + r * .3, cy + r * .3)], (200, 110, 30), 4 * sc)
+    elif k.get("beak"):
         poly(d, [(cx - r * .16, cy + r * .12), (cx + r * .16, cy + r * .12), (cx, cy + r * .34)], (250, 170, 40), w=5)
     elif k.get("pig"):
         ell(d, cx, cy + r * .28, r * .22, r * .15, k["dark"], w=5)
@@ -124,7 +143,7 @@ def head(d, cx, cy, sc=1.0, kind="cat", eyes="open", mouth="flat", frazzle=0, t=
         ell(d, cx, cy + r * .22, r * .13, r * .09, INK, outline=None)
     else:
         poly(d, [(cx - r * .09, cy + r * .17), (cx + r * .09, cy + r * .17), (cx, cy + r * .27)], PINK, w=4)
-    my = cy + r * (.42 if (k.get("pig") or k.get("beak")) else .32)
+    my = cy + r * (.42 if (k.get("pig") or k.get("beak")) else (.5 if k.get("duckbill") else .32))
     if k.get("frog"): my = cy + r * .05
     if mouth == "scream":
         ell(d, cx, my + r * .22, r * .2, r * .26, (120, 20, 40))
